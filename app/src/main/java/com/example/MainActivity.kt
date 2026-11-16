@@ -12,6 +12,7 @@ import com.example.data.catalog.GlobalEvCatalog
 import com.example.data.firebase.configureAppCheck
 import com.example.ui.VoltSpecApp
 import com.example.ui.theme.VoltSpecTheme
+import com.google.firebase.FirebaseApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
     }
     super.onCreate(savedInstanceState)
     try {
+      FirebaseApp.initializeApp(this)
       configureAppCheck(this, intent)
     } catch (e: Exception) {
       e.printStackTrace()
