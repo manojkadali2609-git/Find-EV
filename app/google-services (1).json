@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "716201938545",
+    "project_id": "find-ev-2c7ac",
+    "storage_bucket": "find-ev-2c7ac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:716201938545:android:0e11fa5d1298b1cde555d0",
+        "android_client_info": {
+          "package_name": "com.aistudio.voltspec.evkmxp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "716201938545-ig1026qnnf8gqb9c37i312894k134c7m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAl1Uzd2aRNbWoxU_NfHZXq0LG9d0r8Knw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "716201938545-ig1026qnnf8gqb9c37i312894k134c7m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
