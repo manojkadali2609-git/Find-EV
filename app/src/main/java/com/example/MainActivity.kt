@@ -1,6 +1,8 @@
 package com.example
 
 import android.os.Bundle
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -15,6 +17,16 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
+    Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+      runOnUiThread {
+        val tv = TextView(this).apply {
+          text = "CRASH REPORT:\n\n" + throwable.stackTraceToString()
+          setPadding(40, 80, 40, 40)
+          setTextIsSelectable(true)
+        }
+        setContentView(ScrollView(this).apply { addView(tv) })
+      }
+    }
     super.onCreate(savedInstanceState)
     try {
       configureAppCheck(this, intent)
