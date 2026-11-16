@@ -24,8 +24,7 @@ jobs:
 
       - name: Fix Missing Signing Key and Firebase String
         run: |
-          mkdir -p ~/.android
-          keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           mkdir -p app/src/main/res/values
           cat << 'EOF' > app/src/main/res/values/google_services_placeholder.xml
           <?xml version="1.0" encoding="utf-8"?>
