@@ -1,0 +1,6 @@
+{
+  "name": "Find EV",
+  "description": "Find EV: Complete global electric vehicle encyclopedia, Low/Mid/High battery configurator, 2-3 EV comparison matrix, EV Education Hub, and AI EV Vision Lab.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

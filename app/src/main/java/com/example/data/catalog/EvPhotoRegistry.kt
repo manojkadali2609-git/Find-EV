@@ -1,0 +1,202 @@
+package com.example.data.catalog
+
+import com.example.domain.model.EvVehicle
+import java.net.URLEncoder
+
+data class EvPhotoSpec(
+  val directCommonsFile: String? = null,
+  val wikiTitle: String,
+  val commonsQuery: String,
+)
+
+object EvPhotoRegistry {
+
+  val entries: Map<String, EvPhotoSpec> = mapOf(
+    // --- Global Flagships & Core Cars ---
+    "lucid_air" to EvPhotoSpec("Lucid Air.jpg", "Lucid_Air", "Lucid Air electric sedan"),
+    "porsche_taycan" to EvPhotoSpec("Porsche Taycan.jpg", "Porsche_Taycan", "Porsche Taycan electric"),
+    "tesla_model_s" to EvPhotoSpec(null, "Tesla_Model_S", "Tesla Model S Plaid electric"),
+    "xiaomi_su7" to EvPhotoSpec("Xiaomi SU7 Max.jpg", "Xiaomi_SU7", "Xiaomi SU7 electric"),
+    "hyundai_ioniq5_n" to EvPhotoSpec("Hyundai ioniq 5 N.jpg", "Hyundai_Ioniq_5", "Hyundai Ioniq 5 N"),
+    "rimac_nevera_r" to EvPhotoSpec(null, "Rimac_Nevera", "Rimac Nevera electric hypercar"),
+    "rivian_r1t" to EvPhotoSpec(null, "Rivian_R1T", "Rivian R1T electric pickup"),
+    "nio_et9" to EvPhotoSpec(null, "Nio_ET9", "NIO ET9 electric sedan"),
+    "kia_ev9" to EvPhotoSpec(null, "Kia_EV9", "Kia EV9 electric SUV"),
+    "byd_seal" to EvPhotoSpec("2022 BYD Seal.jpg", "BYD_Seal", "BYD Seal electric"),
+    "xpeng_g9" to EvPhotoSpec(null, "XPeng_G9", "XPeng G9 electric SUV"),
+    "mercedes_eqs" to EvPhotoSpec(null, "Mercedes-Benz_EQS", "Mercedes-Benz EQS sedan"),
+    "renault_5_etech" to EvPhotoSpec("Renault 5 E-Tech Electric DSC 7281.jpg", "Renault_5_E-Tech", "Renault 5 E-Tech Electric"),
+    "nissan_sakura" to EvPhotoSpec(null, "Nissan_Sakura", "Nissan Sakura kei electric"),
+    "tesla_model_3" to EvPhotoSpec("2024 Tesla Model 3.jpg", "Tesla_Model_3", "Tesla Model 3 Highland"),
+    "lotus_emeya" to EvPhotoSpec(null, "Lotus_Emeya", "Lotus Emeya electric"),
+    "bmw_i7" to EvPhotoSpec(null, "BMW_7_Series_(G70)", "BMW i7 G70 electric"),
+    "volvo_ex90" to EvPhotoSpec(null, "Volvo_EX90", "Volvo EX90 electric SUV"),
+    "tesla_cybertruck" to EvPhotoSpec("2024 Tesla Cybertruck Foundation Series, front left (Greenwich).jpg", "Tesla_Cybertruck", "Tesla Cybertruck"),
+
+    // --- India & Asia Catalog ---
+    "tata_curvv_ev" to EvPhotoSpec("Tata Curvv.EV.jpg", "Tata_Curvv", "Tata Curvv EV"),
+    "tata_harrier_ev" to EvPhotoSpec(null, "Tata_Harrier", "Tata Harrier EV electric"),
+    "tata_sierra_ev" to EvPhotoSpec(null, "Tata_Sierra", "Tata Sierra EV"),
+    "tata_punch_ev" to EvPhotoSpec("Tata Punch.ev.jpg", "Tata_Punch", "Tata Punch EV"),
+    "tata_tiago_ev" to EvPhotoSpec("Tata tiago.jpg", "Tata_Tiago", "Tata Tiago EV"),
+    "mahindra_xev_9e" to EvPhotoSpec("Mahindra XEV 9E.jpg", "Mahindra_XEV_9e", "Mahindra XEV 9e"),
+    "maruti_evitara" to EvPhotoSpec(null, "Suzuki_e-Vitara", "Suzuki e Vitara Maruti electric"),
+    "mg_windsor_ev" to EvPhotoSpec(null, "Wuling_Cloud_EV", "MG Windsor EV Wuling Cloud EV"),
+    "mg_comet_ev" to EvPhotoSpec("MG Comet EV Rear view.jpg", "Wuling_Air_EV", "MG Comet EV Wuling Air EV"),
+    "hyundai_creta_electric" to EvPhotoSpec(null, "Hyundai_Creta", "Hyundai Creta Electric EV"),
+    "tvs_iqube_st" to EvPhotoSpec("Tvs i qube.jpg", "TVS_iQube", "TVS iQube electric scooter"),
+    "bajaj_chetak_35" to EvPhotoSpec(null, "Bajaj_Chetak", "Bajaj Chetak electric scooter"),
+    "simple_one" to EvPhotoSpec(null, "Simple_Energy", "Simple One electric scooter"),
+    "royal_enfield_flying_flea_c6" to EvPhotoSpec(null, "Royal_Enfield", "Royal Enfield Flying Flea C6 electric"),
+    "revolt_rv400" to EvPhotoSpec(null, "Revolt_Motors", "Revolt RV400 electric motorcycle"),
+    "tata_ace_ev" to EvPhotoSpec(null, "Tata_Ace", "Tata Ace EV electric mini truck"),
+    "tata_prima_e55s" to EvPhotoSpec(null, "Tata_Prima", "Tata Prima electric truck"),
+    "switch_eiv12_bus" to EvPhotoSpec(null, "Switch_Mobility", "Switch EiV 12 electric bus"),
+    "eicher_pro_2055_ev" to EvPhotoSpec(null, "Eicher_Motors", "Eicher Pro electric truck"),
+    "tata_avinya" to EvPhotoSpec(null, "Tata_Avinya", "Tata Avinya electric concept"),
+    "mahindra_thar_e" to EvPhotoSpec(null, "Mahindra_Thar", "Mahindra Thar.e electric concept"),
+    "ola_diamondhead" to EvPhotoSpec(null, "Ola_Electric", "Ola Diamondhead electric motorcycle"),
+    "kia_ev3" to EvPhotoSpec(null, "Kia_EV3", "Kia EV3 electric SUV"),
+    "hyundai_ioniq9" to EvPhotoSpec(null, "Hyundai_Ioniq_9", "Hyundai Ioniq 9 electric"),
+    "xiaomi_yu7" to EvPhotoSpec(null, "Xiaomi_YU7", "Xiaomi YU7 electric SUV"),
+    "byd_atto3" to EvPhotoSpec("BYD Atto 3.jpg", "BYD_Atto_3", "BYD Atto 3 electric"),
+    "yangwang_u9" to EvPhotoSpec(null, "Yangwang_U9", "Yangwang U9 electric supercar"),
+    "zeekr_007" to EvPhotoSpec(null, "Zeekr_007", "Zeekr 007 electric sedan"),
+
+    // --- Global Expanded ---
+    "rivian_r2" to EvPhotoSpec(null, "Rivian_R2", "Rivian R2 electric SUV"),
+    "lucid_gravity" to EvPhotoSpec(null, "Lucid_Gravity", "Lucid Gravity electric SUV"),
+    "ford_f150_lightning" to EvPhotoSpec("2022 Ford F-150 Lightning (27478).jpg", "Ford_F-150_Lightning", "Ford F-150 Lightning"),
+    "chevy_silverado_ev" to EvPhotoSpec(null, "Chevrolet_Silverado_EV", "Chevrolet Silverado EV"),
+    "ferrari_luce" to EvPhotoSpec(null, "Ferrari", "Ferrari electric prototype"),
+    "bmw_ix3_neue_klasse" to EvPhotoSpec(null, "BMW_Neue_Klasse", "BMW Vision Neue Klasse X"),
+    "porsche_macan_electric" to EvPhotoSpec(null, "Porsche_Macan", "Porsche Macan Electric"),
+    "polestar_4" to EvPhotoSpec(null, "Polestar_4", "Polestar 4 electric"),
+    "volvo_ex30" to EvPhotoSpec(null, "Volvo_EX30", "Volvo EX30 electric"),
+    "scania_45r_electric" to EvPhotoSpec(null, "Scania_R-series", "Scania electric truck"),
+    "stark_varg" to EvPhotoSpec(null, "Stark_Future", "Stark VARG electric motocross"),
+    "tesla_roadster_2" to EvPhotoSpec(null, "Tesla_Roadster_(second_generation)", "Tesla Roadster second generation"),
+    "rivian_r3x" to EvPhotoSpec(null, "Rivian_R3", "Rivian R3X electric"),
+    "porsche_k1" to EvPhotoSpec(null, "Porsche", "Porsche electric SUV"),
+    "sony_honda_afeela_1" to EvPhotoSpec(null, "Afeela", "Sony Honda Afeela 1 electric"),
+
+    // --- Bikes, Scooters & Micro ---
+    "ultraviolette_f77_mach2" to EvPhotoSpec(null, "Ultraviolette_Automotive", "Ultraviolette F77 electric motorcycle"),
+    "ather_450_apex" to EvPhotoSpec(null, "Ather_450", "Ather 450X electric scooter"),
+    "ola_s1_pro_plus" to EvPhotoSpec("OLA S1 Pro Gen 1 Electric Scooter.jpg", "Ola_S1", "Ola S1 Pro electric scooter"),
+    "zero_srf" to EvPhotoSpec(null, "Zero_Motorcycles", "Zero SR/F electric motorcycle"),
+    "energica_ego_rs" to EvPhotoSpec(null, "Energica_Motor_Company", "Energica Ego electric motorcycle"),
+    "bmw_ce04" to EvPhotoSpec(null, "BMW_CE_04", "BMW CE 04 electric scooter"),
+    "kawasaki_ninja_e1" to EvPhotoSpec(null, "Kawasaki_Ninja_e-1", "Kawasaki Ninja e-1 electric"),
+    "gogoro_pulse" to EvPhotoSpec(null, "Gogoro", "Gogoro electric scooter"),
+    "citroen_ami" to EvPhotoSpec("CITROËN Ami.jpg", "Citroën_Ami_(electric)", "Citroen Ami electric quadricycle"),
+    "wuling_mini_ev" to EvPhotoSpec("Wuling Hongguang Mini EV II facelift 003.jpg", "Wuling_Hongguang_Mini_EV", "Wuling Hongguang Mini EV"),
+
+    // --- Commercial, Buses & Global Specialties ---
+    "tesla_semi" to EvPhotoSpec("Tesla Semi 5.jpg", "Tesla_Semi", "Tesla Semi electric truck"),
+    "volvo_fh_electric" to EvPhotoSpec(null, "Volvo_FH", "Volvo FH Electric truck"),
+    "mercedes_eactros_600" to EvPhotoSpec(null, "Mercedes-Benz_Actros", "Mercedes-Benz eActros 600"),
+    "yutong_u12_bus" to EvPhotoSpec(null, "Yutong", "Yutong U12 electric bus"),
+    "solaris_urbino_18_electric" to EvPhotoSpec(null, "Solaris_Urbino_18_electric", "Solaris Urbino 18 electric bus"),
+    "olectra_e9_bus" to EvPhotoSpec("Olectra - BYD Electric Bus Hyderabad 4.jpg", "Olectra_Greentech", "Olectra BYD electric bus"),
+    "tata_nexon_ev" to EvPhotoSpec("Tata Nexon EV in Hyderabad 01.jpg", "Tata_Nexon", "Tata Nexon EV"),
+    "mahindra_be6" to EvPhotoSpec("Mahindra BE6 pic 1.jpg", "Mahindra_BE_6", "Mahindra BE 6 electric"),
+    "ford_etransit" to EvPhotoSpec(null, "Ford_E-Transit", "Ford E-Transit electric van"),
+    "vinfast_vf9" to EvPhotoSpec(null, "VinFast_VF_9", "VinFast VF 9 electric SUV"),
+    "rolls_royce_spectre" to EvPhotoSpec(null, "Rolls-Royce_Spectre", "Rolls-Royce Spectre electric"),
+
+    // --- World Complete Catalog ---
+    "hero_vida_v2_pro" to EvPhotoSpec(null, "Hero_MotoCorp", "Hero Vida V1 electric scooter"),
+    "river_indie" to EvPhotoSpec(null, "River_Indie", "River Indie electric scooter"),
+    "honda_activa_e" to EvPhotoSpec(null, "Honda_Activa", "Honda Activa e electric scooter"),
+    "suzuki_e_access" to EvPhotoSpec(null, "Suzuki_Access_125", "Suzuki e-Access electric scooter"),
+    "ola_roadster_x" to EvPhotoSpec(null, "Ola_Electric", "Ola Roadster electric motorcycle"),
+    "matter_aera_5000" to EvPhotoSpec(null, "Matter_Aera", "Matter Aera electric motorcycle"),
+    "ather_rizta" to EvPhotoSpec(null, "Ather_Rizta", "Ather Rizta electric scooter"),
+    "citroen_ec3_india" to EvPhotoSpec(null, "Citroën_C3_(CC21)", "Citroen eC3 electric"),
+    "mahindra_xuv400_ev" to EvPhotoSpec(null, "Mahindra_XUV400", "Mahindra XUV400 EV"),
+    "byd_sealion_7" to EvPhotoSpec(null, "BYD_Sealion_07_EV", "BYD Sealion 7 electric"),
+    "byd_emax_7" to EvPhotoSpec(null, "BYD_M6_(2024)", "BYD eMax 7 M6 electric"),
+    "jbm_ecolife_e12" to EvPhotoSpec(null, "JBM_Auto", "JBM EcoLife electric bus"),
+    "tesla_model_y_juniper" to EvPhotoSpec(null, "Tesla_Model_Y", "Tesla Model Y electric"),
+    "cadillac_escalade_iq" to EvPhotoSpec(null, "Cadillac_Escalade_IQ", "Cadillac Escalade IQ electric"),
+    "cadillac_lyriq" to EvPhotoSpec(null, "Cadillac_Lyriq", "Cadillac Lyriq electric"),
+    "gmc_sierra_ev" to EvPhotoSpec(null, "GMC_Sierra_EV", "GMC Sierra EV Denali"),
+    "ford_mustang_mach_e" to EvPhotoSpec(null, "Ford_Mustang_Mach-E", "Ford Mustang Mach-E"),
+    "dodge_charger_daytona" to EvPhotoSpec(null, "Dodge_Charger_(2024)", "Dodge Charger Daytona EV"),
+    "jeep_wagoneer_s" to EvPhotoSpec(null, "Jeep_Wagoneer_S", "Jeep Wagoneer S electric"),
+    "ram_1500_rev" to EvPhotoSpec(null, "Ram_1500_REV", "Ram 1500 REV electric"),
+    "slate_truck" to EvPhotoSpec(null, "Slate_Auto", "Slate Truck electric"),
+    "mercedes_cla_electric" to EvPhotoSpec(null, "Mercedes-Benz_CLA", "Mercedes-Benz CLA EQ electric"),
+    "mercedes_g580_eq" to EvPhotoSpec(null, "Mercedes-Benz_G-Class", "Mercedes-Benz G 580 EQ electric"),
+    "audi_q6_etron" to EvPhotoSpec(null, "Audi_Q6_e-tron", "Audi Q6 e-tron"),
+    "vw_id7_pro_s" to EvPhotoSpec(null, "Volkswagen_ID.7", "Volkswagen ID.7 electric"),
+    "vw_id4" to EvPhotoSpec("2022 Volkswagen iD 4.jpg", "Volkswagen_ID.4", "Volkswagen ID.4"),
+    "bmw_i5" to EvPhotoSpec(null, "BMW_5_Series_(G60)", "BMW i5 G60 electric"),
+    "bmw_i4" to EvPhotoSpec("BMW i4.jpg", "BMW_i4", "BMW i4 electric"),
+    "skoda_elroq" to EvPhotoSpec(null, "Škoda_Elroq", "Skoda Elroq electric"),
+    "cupra_tavascan" to EvPhotoSpec(null, "Cupra_Tavascan", "Cupra Tavascan electric"),
+    "peugeot_e3008" to EvPhotoSpec(null, "Peugeot_3008", "Peugeot E-3008 electric"),
+    "mini_cooper_se" to EvPhotoSpec(null, "Mini_Electric", "Mini Cooper SE Electric"),
+    "fiat_500e" to EvPhotoSpec(null, "Fiat_New_500", "Fiat 500e electric"),
+    "dacia_spring" to EvPhotoSpec(null, "Dacia_Spring", "Dacia Spring electric"),
+    "alpine_a290" to EvPhotoSpec(null, "Alpine_A290", "Alpine A290 electric"),
+    "polestar_3" to EvPhotoSpec(null, "Polestar_3", "Polestar 3 electric SUV"),
+    "volvo_es90" to EvPhotoSpec(null, "Volvo_ES90", "Volvo ES90 electric"),
+    "porsche_cayenne_electric" to EvPhotoSpec(null, "Porsche_Cayenne", "Porsche Cayenne Electric"),
+    "man_etgx" to EvPhotoSpec(null, "MAN_TGX", "MAN eTGX electric truck"),
+    "daf_xf_electric" to EvPhotoSpec(null, "DAF_XF", "DAF XF Electric truck"),
+    "wrightbus_electroliner" to EvPhotoSpec(null, "Wright_StreetDeck", "Wrightbus StreetDeck Electroliner"),
+    "can_am_origin" to EvPhotoSpec(null, "Can-Am_Motorcycles", "Can-Am Origin electric motorcycle"),
+    "verge_ts_ultra" to EvPhotoSpec(null, "Verge_Motorcycles", "Verge TS electric motorcycle"),
+    "xiaomi_su7_ultra" to EvPhotoSpec("Xiaomi SU7 Max.jpg", "Xiaomi_SU7", "Xiaomi SU7 Ultra"),
+    "byd_seagull" to EvPhotoSpec("2023 BYD Seagull (front).jpg", "BYD_Seagull", "BYD Seagull electric"),
+    "byd_dolphin" to EvPhotoSpec("2021 BYD Dolphin EV (front).jpg", "BYD_Dolphin", "BYD Dolphin electric"),
+    "xpeng_mona_m03" to EvPhotoSpec(null, "XPeng_Mona_M03", "XPeng Mona M03 electric"),
+    "nio_onvo_l60" to EvPhotoSpec(null, "Onvo_L60", "Onvo L60 NIO electric"),
+    "zeekr_7x" to EvPhotoSpec(null, "Zeekr_7X", "Zeekr 7X electric SUV"),
+    "zeekr_001" to EvPhotoSpec("2023 Zeekr 001.jpg", "Zeekr_001", "Zeekr 001 electric"),
+    "li_auto_mega" to EvPhotoSpec(null, "Li_Mega", "Li Auto Mega electric"),
+    "yangwang_u8" to EvPhotoSpec(null, "Yangwang_U8", "Yangwang U8 SUV"),
+    "togg_t10x" to EvPhotoSpec(null, "Togg_T10X", "Togg T10X electric SUV"),
+    "proton_emas_7" to EvPhotoSpec(null, "Proton_e.MAS_7", "Proton e.MAS 7 electric"),
+    "vinfast_vf3" to EvPhotoSpec(null, "VinFast_VF_3", "VinFast VF 3 electric"),
+    "kia_ev5" to EvPhotoSpec(null, "Kia_EV5", "Kia EV5 electric SUV"),
+    "kia_ev6" to EvPhotoSpec(null, "Kia_EV6", "Kia EV6 electric"),
+    "hyundai_ioniq6" to EvPhotoSpec(null, "Hyundai_Ioniq_6", "Hyundai Ioniq 6"),
+    "hyundai_inster" to EvPhotoSpec(null, "Hyundai_Inster", "Hyundai Inster Casper Electric"),
+    "genesis_gv60" to EvPhotoSpec(null, "Genesis_GV60", "Genesis GV60 electric"),
+    "nissan_ariya" to EvPhotoSpec(null, "Nissan_Ariya", "Nissan Ariya electric"),
+    "toyota_bz4x" to EvPhotoSpec(null, "Toyota_bZ4X", "Toyota bZ4X electric"),
+    "lexus_rz_450e" to EvPhotoSpec(null, "Lexus_RZ", "Lexus RZ 450e electric"),
+    "honda_0_saloon" to EvPhotoSpec(null, "Honda_0_Series", "Honda 0 Saloon electric"),
+    "tata_tigor_ev" to EvPhotoSpec(null, "Tata_Tigor", "Tata Tigor EV"),
+    "tesla_model_x" to EvPhotoSpec(null, "Tesla_Model_X", "Tesla Model X electric"),
+    "rivian_r1s" to EvPhotoSpec(null, "Rivian_R1S", "Rivian R1S electric SUV"),
+    "bmw_ix_m60" to EvPhotoSpec(null, "BMW_iX", "BMW iX electric SUV"),
+    "hyundai_ioniq5" to EvPhotoSpec("Hyundai Ioniq 5 1X7A7085.jpg", "Hyundai_Ioniq_5", "Hyundai Ioniq 5"),
+    "byd_han_ev" to EvPhotoSpec(null, "BYD_Han", "BYD Han EV"),
+    "nio_et5" to EvPhotoSpec("NIO ET5 1X7A7324.jpg", "Nio_ET5", "NIO ET5 electric"),
+    "denza_z9gt" to EvPhotoSpec(null, "Denza_Z9", "Denza Z9 GT electric"),
+    "kia_pv5" to EvPhotoSpec(null, "Kia_PV5", "Kia PV5 electric van"),
+    "subaru_solterra" to EvPhotoSpec(null, "Subaru_Solterra", "Subaru Solterra electric"),
+  )
+
+  fun specFor(vehicle: EvVehicle): EvPhotoSpec =
+    entries[vehicle.id] ?: EvPhotoSpec(
+      directCommonsFile = null,
+      wikiTitle = "${vehicle.brand.trim()}_${vehicle.model.trim()}".replace(Regex("\\s+"), "_"),
+      commonsQuery = "${vehicle.brand} ${vehicle.model} electric",
+    )
+
+  fun directPhotoUrl(vehicleId: String): String? {
+    val file = entries[vehicleId]?.directCommonsFile ?: return null
+    return commonsFilePathUrl(file)
+  }
+
+  fun commonsFilePathUrl(fileName: String): String {
+    val normalized = fileName.trim().replace(' ', '_')
+    val encoded = URLEncoder.encode(normalized, "UTF-8").replace("+", "%20")
+    return "https://commons.wikimedia.org/wiki/Special:FilePath/$encoded?width=800"
+  }
+}

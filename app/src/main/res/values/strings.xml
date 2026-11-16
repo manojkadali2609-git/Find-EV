@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Find EV</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_compare">Compare</string>
+    <string name="nav_ai_lab">EV Hub &amp; AI</string>
+    <string name="nav_garage">Garage</string>
+    <string name="auth_tagline">The Complete Global EV Encyclopedia, Spec Configurator &amp; Education Hub</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="compare_empty_title">Select 2 or 3 EVs to Compare</string>
+    <string name="compare_empty_body">Tap + Compare on any vehicle in Explore or pick slots below to analyze Low/Mid/High battery packs, charging curves, range, safety, and dimensions side by side.</string>
+</resources>

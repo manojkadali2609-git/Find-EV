@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "SavedEvConfig": {
+      "title": "Saved EV Configuration",
+      "description": "A user-customized electric vehicle build saved to their personal garage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID" },
+        "evId": { "type": "string", "description": "Catalog EV identifier" },
+        "brand": { "type": "string", "description": "Vehicle manufacturer" },
+        "model": { "type": "string", "description": "Vehicle model name" },
+        "trimId": { "type": "string", "description": "Selected trim identifier" },
+        "trimName": { "type": "string", "description": "Selected trim display name" },
+        "paintName": { "type": "string", "description": "Exterior paint finish name" },
+        "paintHex": { "type": "string", "description": "Exterior paint hex color" },
+        "wheelSizeInches": { "type": "integer", "description": "Configured wheel diameter in inches" },
+        "interiorName": { "type": "string", "description": "Interior trim and seating configuration" },
+        "estimatedRangeWltpKm": { "type": "integer", "description": "Configured WLTP range in km" },
+        "batteryChemistry": { "type": "string", "description": "Battery cell chemistry" },
+        "batteryKwh": { "type": "number", "description": "Usable battery pack capacity in kWh" },
+        "peakDcKw": { "type": "integer", "description": "Peak DC fast charging power in kW" },
+        "priceUsd": { "type": "integer", "description": "Estimated configured price in USD" },
+        "notes": { "type": "string", "description": "Optional user notes" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId", "evId", "brand", "model", "trimId", "trimName",
+        "paintName", "paintHex", "wheelSizeInches", "interiorName",
+        "estimatedRangeWltpKm", "batteryChemistry", "batteryKwh",
+        "peakDcKw", "priceUsd", "createdAt", "updatedAt"
+      ]
+    },
+    "SavedComparison": {
+      "title": "Saved EV Comparison",
+      "description": "A saved 2-3 EV side-by-side comparison preset.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID" },
+        "title": { "type": "string", "description": "Comparison title" },
+        "slotKeys": { "type": "array", "description": "2 to 3 serialized vehicle+trim slot keys" },
+        "slotLabels": { "type": "array", "description": "2 to 3 vehicle+trim display labels" },
+        "rangeCycle": { "type": "string", "enum": ["WLTP", "EPA", "CLTC"], "description": "Active range rating cycle" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "title", "slotKeys", "slotLabels", "rangeCycle", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/savedConfigs/{configId}": {
+      "schema": { "$ref": "#/entities/SavedEvConfig" },
+      "description": "User-scoped saved EV configurations."
+    },
+    "/users/{userId}/savedComparisons/{comparisonId}": {
+      "schema": { "$ref": "#/entities/SavedComparison" },
+      "description": "User-scoped saved 2-3 EV comparison presets."
+    }
+  }
+}

@@ -1,0 +1,125 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSavedConfig(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.evId is string && data.evId.size() >= 1 && data.evId.size() <= 80 &&
+        data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 60 &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 80 &&
+        data.trimId is string && data.trimId.size() >= 1 && data.trimId.size() <= 80 &&
+        data.trimName is string && data.trimName.size() >= 1 && data.trimName.size() <= 80 &&
+        data.paintName is string && data.paintName.size() >= 1 && data.paintName.size() <= 60 &&
+        data.paintHex is string && data.paintHex.size() >= 4 && data.paintHex.size() <= 12 &&
+        data.wheelSizeInches is int && data.wheelSizeInches >= 13 && data.wheelSizeInches <= 24 &&
+        data.interiorName is string && data.interiorName.size() >= 1 && data.interiorName.size() <= 80 &&
+        data.estimatedRangeWltpKm is int && data.estimatedRangeWltpKm >= 50 && data.estimatedRangeWltpKm <= 2000 &&
+        data.batteryChemistry is string && data.batteryChemistry.size() >= 1 && data.batteryChemistry.size() <= 60 &&
+        (data.batteryKwh is float || data.batteryKwh is int) && data.batteryKwh >= 5 && data.batteryKwh <= 400 &&
+        data.peakDcKw is int && data.peakDcKw >= 5 && data.peakDcKw <= 2000 &&
+        data.priceUsd is int && data.priceUsd >= 1000 && data.priceUsd <= 10000000 &&
+        (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 300));
+    }
+
+    function isValidSavedComparison(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.slotKeys is list && data.slotKeys.size() >= 2 && data.slotKeys.size() <= 3 &&
+        data.slotKeys[0] is string && data.slotKeys[1] is string &&
+        data.slotLabels is list && data.slotLabels.size() >= 2 && data.slotLabels.size() <= 3 &&
+        data.slotLabels[0] is string && data.slotLabels[1] is string &&
+        data.rangeCycle in ['WLTP', 'EPA', 'CLTC'];
+    }
+
+    match /users/{userId}/savedConfigs/{configId} {
+      allow get: if isOwner(userId) && isValidId(configId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(configId) &&
+        incoming().keys().hasAll([
+          'userId', 'evId', 'brand', 'model', 'trimId', 'trimName',
+          'paintName', 'paintHex', 'wheelSizeInches', 'interiorName',
+          'estimatedRangeWltpKm', 'batteryChemistry', 'batteryKwh',
+          'peakDcKw', 'priceUsd', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'evId', 'brand', 'model', 'trimId', 'trimName',
+          'paintName', 'paintHex', 'wheelSizeInches', 'interiorName',
+          'estimatedRangeWltpKm', 'batteryChemistry', 'batteryKwh',
+          'peakDcKw', 'priceUsd', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidSavedConfig(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(configId) &&
+        isValidSavedConfig(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'trimId', 'trimName', 'paintName', 'paintHex', 'wheelSizeInches',
+          'interiorName', 'estimatedRangeWltpKm', 'batteryChemistry', 'batteryKwh',
+          'peakDcKw', 'priceUsd', 'notes', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(configId);
+    }
+
+    match /users/{userId}/savedComparisons/{comparisonId} {
+      allow get: if isOwner(userId) && isValidId(comparisonId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(comparisonId) &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'slotKeys', 'slotLabels', 'rangeCycle', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'slotKeys', 'slotLabels', 'rangeCycle', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidSavedComparison(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(comparisonId) &&
+        isValidSavedComparison(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slotKeys', 'slotLabels', 'rangeCycle', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(comparisonId);
+    }
+  }
+}
