@@ -1,6 +1,7 @@
 package com.example
 
 import android.os.Bundle
+import android.os.Looper
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -18,14 +19,27 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-    Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-      runOnUiThread {
+    Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+      val msg = "CRASH ON ${thread.name}:\n\n${throwable.stackTraceToString()}"
+      if (Looper.myLooper() == Looper.getMainLooper()) {
         val tv = TextView(this).apply {
-          text = "CRASH REPORT:\n\n" + throwable.stackTraceToString()
-          setPadding(40, 80, 40, 40)
+          text = msg
+          textSize = 12f
+          setPadding(40, 100, 40, 40)
           setTextIsSelectable(true)
         }
         setContentView(ScrollView(this).apply { addView(tv) })
+        Looper.loop()
+      } else {
+        runOnUiThread {
+          val tv = TextView(this).apply {
+            text = msg
+            textSize = 12f
+            setPadding(40, 100, 40, 40)
+            setTextIsSelectable(true)
+          }
+          setContentView(ScrollView(this).apply { addView(tv) })
+        }
       }
     }
     super.onCreate(savedInstanceState)
