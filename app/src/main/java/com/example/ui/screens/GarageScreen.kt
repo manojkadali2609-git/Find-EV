@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.ElectricCar
@@ -35,19 +34,16 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.domain.model.PriceCurrency
 import com.example.domain.model.RangeCycle
@@ -55,8 +51,6 @@ import com.example.domain.model.SavedComparison
 import com.example.domain.model.SavedEvConfig
 import com.example.domain.model.UnitFormatter
 import com.example.domain.model.UnitSystem
-import androidx.compose.ui.graphics.Color
-import com.example.ui.auth.signOutUser
 import com.example.ui.components.MetallicRedShadowBackdrop
 import com.example.ui.components.TelemetryPill
 import com.example.ui.components.UnitAndCycleBar
@@ -64,8 +58,6 @@ import com.example.ui.components.VoltGlassCard
 import com.example.ui.components.parseColorHex
 import com.example.ui.theme.LocalVoltColors
 import com.example.ui.viewmodel.StreamUiState
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 
 @Composable
 fun GarageScreen(
@@ -84,10 +76,6 @@ fun GarageScreen(
   onExploreClick: () -> Unit,
 ) {
   val voltColors = LocalVoltColors.current
-  val context = LocalContext.current
-  val scope = rememberCoroutineScope()
-  val credentialManager = remember(context) { CredentialManager.create(context) }
-  val user = Firebase.auth.currentUser
 
   MetallicRedShadowBackdrop(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
@@ -100,7 +88,7 @@ fun GarageScreen(
     item {
       Column {
         Text(
-          text = "CLOUD GARAGE & TELEMETRY PROFILE",
+          text = "LOCAL GARAGE & TELEMETRY PROFILE",
           style = MaterialTheme.typography.labelSmall,
           color = voltColors.cyanAccent,
         )
@@ -113,7 +101,7 @@ fun GarageScreen(
       }
     }
 
-    // Account Card
+    // Local Testing Profile Card
     item {
       VoltGlassCard(borderColor = voltColors.cyanAccent.copy(alpha = 0.35f)) {
         Row(
@@ -133,7 +121,7 @@ fun GarageScreen(
               Box(contentAlignment = Alignment.Center) {
                 Icon(
                   imageVector = Icons.Filled.Person,
-                  contentDescription = "Signed in account",
+                  contentDescription = "Local garage profile",
                   tint = voltColors.cyanAccent,
                 )
               }
@@ -141,37 +129,23 @@ fun GarageScreen(
             Spacer(modifier = Modifier.width(12.dp))
             Column {
               Text(
-                text = user?.displayName?.takeIf { it.isNotBlank() } ?: "Find EV Explorer",
+                text = "Find EV Explorer",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
               )
               Text(
-                text = user?.email ?: "Synced via Cloud Firestore",
+                text = "Saved locally on this device • Sign-In disabled for testing",
                 style = MaterialTheme.typography.bodySmall,
                 color = voltColors.textSecondary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
               )
             }
           }
-
-          OutlinedButton(
-            onClick = { signOutUser(credentialManager, scope) },
-            border = BorderStroke(1.dp, voltColors.crimsonAlert.copy(alpha = 0.55f)),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.testTag("sign_out_button"),
-          ) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Filled.Logout,
-              contentDescription = "Sign out",
-              tint = voltColors.crimsonAlert,
-              modifier = Modifier.size(16.dp),
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text("Sign Out", color = voltColors.crimsonAlert)
-          }
+          Spacer(modifier = Modifier.width(8.dp))
+          TelemetryPill(text = "LOCAL", accentColor = voltColors.emeraldWinner)
         }
       }
     }

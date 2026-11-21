@@ -13,6 +13,7 @@ import com.example.data.catalog.GlobalEvCatalog
 import com.example.data.repository.EvVisionAnalysis
 import com.example.data.repository.FirebaseAiRepository
 import com.example.data.repository.GarageRepository
+import com.example.data.repository.LocalGarageStore
 import com.example.domain.model.ActiveEvConfig
 import com.example.domain.model.BatteryTier
 import com.example.domain.model.CountryRegistry
@@ -100,7 +101,8 @@ data class CatalogFilterState(
 )
 
 class VoltSpecViewModel(
-  private val garageRepository: GarageRepository,
+  private val garageRepository: GarageRepository?,
+  private val localGarageStore: LocalGarageStore?,
   private val aiRepository: FirebaseAiRepository,
   private val currentUserId: String,
 ) : ViewModel() {
@@ -213,34 +215,46 @@ class VoltSpecViewModel(
   val advisorMessages: StateFlow<List<AdvisorMessage>> = _advisorMessages.asStateFlow()
   private var advisorJob: Job? = null
 
-  // Firestore Garage Streams
+  // Garage Streams (uses LocalGarageStore when Sign-In is disabled; Firestore when signed in)
   val savedConfigsState: StateFlow<StreamUiState<List<SavedEvConfig>>> =
-    garageRepository.observeSavedConfigs(currentUserId)
-      .map<List<SavedEvConfig>, StreamUiState<List<SavedEvConfig>>> { StreamUiState.Success(it) }
-      .catch { error ->
-        val firestoreError = generateSequence(error) { it.cause }
-          .filterIsInstance<FirebaseFirestoreException>()
-          .firstOrNull()
-        if (firestoreError == null && error is CancellationException) throw error
-        val root = firestoreError ?: error
-        Log.w(TAG, "Error observing saved configs", root)
-        emit(StreamUiState.Error(root.message ?: "Failed to load saved configurations."))
-      }
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), StreamUiState.Loading)
+    if (currentUserId.isNotBlank() && garageRepository != null) {
+      garageRepository.observeSavedConfigs(currentUserId)
+        .map<List<SavedEvConfig>, StreamUiState<List<SavedEvConfig>>> { StreamUiState.Success(it) }
+        .catch { error ->
+          val firestoreError = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+          if (firestoreError == null && error is CancellationException) throw error
+          val root = firestoreError ?: error
+          Log.w(TAG, "Error observing saved configs", root)
+          emit(StreamUiState.Error(root.message ?: "Failed to load saved configurations."))
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), StreamUiState.Loading)
+    } else {
+      (localGarageStore?.configs ?: MutableStateFlow(emptyList()))
+        .map<List<SavedEvConfig>, StreamUiState<List<SavedEvConfig>>> { StreamUiState.Success(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, StreamUiState.Success(emptyList()))
+    }
 
   val savedComparisonsState: StateFlow<StreamUiState<List<SavedComparison>>> =
-    garageRepository.observeSavedComparisons(currentUserId)
-      .map<List<SavedComparison>, StreamUiState<List<SavedComparison>>> { StreamUiState.Success(it) }
-      .catch { error ->
-        val firestoreError = generateSequence(error) { it.cause }
-          .filterIsInstance<FirebaseFirestoreException>()
-          .firstOrNull()
-        if (firestoreError == null && error is CancellationException) throw error
-        val root = firestoreError ?: error
-        Log.w(TAG, "Error observing saved comparisons", root)
-        emit(StreamUiState.Error(root.message ?: "Failed to load saved comparisons."))
-      }
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), StreamUiState.Loading)
+    if (currentUserId.isNotBlank() && garageRepository != null) {
+      garageRepository.observeSavedComparisons(currentUserId)
+        .map<List<SavedComparison>, StreamUiState<List<SavedComparison>>> { StreamUiState.Success(it) }
+        .catch { error ->
+          val firestoreError = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+          if (firestoreError == null && error is CancellationException) throw error
+          val root = firestoreError ?: error
+          Log.w(TAG, "Error observing saved comparisons", root)
+          emit(StreamUiState.Error(root.message ?: "Failed to load saved comparisons."))
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), StreamUiState.Loading)
+    } else {
+      (localGarageStore?.comparisons ?: MutableStateFlow(emptyList()))
+        .map<List<SavedComparison>, StreamUiState<List<SavedComparison>>> { StreamUiState.Success(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, StreamUiState.Success(emptyList()))
+    }
 
   fun clearBanner() {
     _statusBanner.value = null
@@ -485,27 +499,30 @@ class VoltSpecViewModel(
     val cfg = _activeConfig.value
     viewModelScope.launch {
       try {
-        garageRepository.saveConfig(
-          SavedEvConfig(
-            userId = currentUserId,
-            evId = cfg.vehicle.id,
-            brand = cfg.vehicle.brand,
-            model = cfg.vehicle.model,
-            trimId = cfg.trim.id,
-            trimName = cfg.trim.name,
-            paintName = cfg.paint.name,
-            paintHex = cfg.paint.hexColor,
-            wheelSizeInches = cfg.wheel.sizeInches,
-            interiorName = cfg.interior.name,
-            estimatedRangeWltpKm = cfg.effectiveRangeKm(RangeCycle.WLTP),
-            batteryChemistry = cfg.trim.battery.chemistry,
-            batteryKwh = cfg.trim.battery.usableKwh,
-            peakDcKw = cfg.trim.charging.peakDcKw,
-            priceUsd = cfg.totalPriceUsd,
-            notes = notes?.takeIf { it.isNotBlank() },
-          ),
+        val model = SavedEvConfig(
+          userId = currentUserId.ifBlank { "local_tester" },
+          evId = cfg.vehicle.id,
+          brand = cfg.vehicle.brand,
+          model = cfg.vehicle.model,
+          trimId = cfg.trim.id,
+          trimName = cfg.trim.name,
+          paintName = cfg.paint.name,
+          paintHex = cfg.paint.hexColor,
+          wheelSizeInches = cfg.wheel.sizeInches,
+          interiorName = cfg.interior.name,
+          estimatedRangeWltpKm = cfg.effectiveRangeKm(RangeCycle.WLTP),
+          batteryChemistry = cfg.trim.battery.chemistry,
+          batteryKwh = cfg.trim.battery.usableKwh,
+          peakDcKw = cfg.trim.charging.peakDcKw,
+          priceUsd = cfg.totalPriceUsd,
+          notes = notes?.takeIf { it.isNotBlank() },
         )
-        _statusBanner.value = "Saved ${cfg.vehicle.brand} ${cfg.vehicle.model} (${cfg.trim.name}) to Cloud Garage"
+        if (currentUserId.isNotBlank() && garageRepository != null) {
+          garageRepository.saveConfig(model)
+        } else {
+          localGarageStore?.saveConfig(model)
+        }
+        _statusBanner.value = "Saved ${cfg.vehicle.brand} ${cfg.vehicle.model} (${cfg.trim.name}) to Garage"
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
@@ -517,7 +534,11 @@ class VoltSpecViewModel(
   fun deleteSavedConfig(configId: String) {
     viewModelScope.launch {
       try {
-        garageRepository.deleteConfig(configId)
+        if (currentUserId.isNotBlank() && garageRepository != null) {
+          garageRepository.deleteConfig(configId)
+        } else {
+          localGarageStore?.deleteConfig(configId)
+        }
         _statusBanner.value = "Configuration removed from Garage"
       } catch (e: CancellationException) {
         throw e
@@ -547,15 +568,18 @@ class VoltSpecViewModel(
       ?: slots.joinToString(" vs ") { "${it.vehicle.brand} ${it.vehicle.model}" }.take(95)
     viewModelScope.launch {
       try {
-        garageRepository.saveComparison(
-          SavedComparison(
-            userId = currentUserId,
-            title = title,
-            slotKeys = slots.map { it.slotKey },
-            slotLabels = slots.map { "${it.vehicle.brand} ${it.vehicle.model} ${it.trim.name}" },
-            rangeCycle = _rangeCycle.value.name,
-          ),
+        val model = SavedComparison(
+          userId = currentUserId.ifBlank { "local_tester" },
+          title = title,
+          slotKeys = slots.map { it.slotKey },
+          slotLabels = slots.map { "${it.vehicle.brand} ${it.vehicle.model} ${it.trim.name}" },
+          rangeCycle = _rangeCycle.value.name,
         )
+        if (currentUserId.isNotBlank() && garageRepository != null) {
+          garageRepository.saveComparison(model)
+        } else {
+          localGarageStore?.saveComparison(model)
+        }
         _statusBanner.value = "Saved comparison \"$title\" to Garage"
       } catch (e: CancellationException) {
         throw e
@@ -579,7 +603,11 @@ class VoltSpecViewModel(
   fun deleteSavedComparison(comparisonId: String) {
     viewModelScope.launch {
       try {
-        garageRepository.deleteComparison(comparisonId)
+        if (currentUserId.isNotBlank() && garageRepository != null) {
+          garageRepository.deleteComparison(comparisonId)
+        } else {
+          localGarageStore?.deleteComparison(comparisonId)
+        }
         _statusBanner.value = "Saved comparison deleted"
       } catch (e: CancellationException) {
         throw e
@@ -686,15 +714,22 @@ class VoltSpecViewModel(
       interior = vehicle.interiors.first(),
     )
 
-    fun provideFactory(currentUserId: String): ViewModelProvider.Factory = viewModelFactory {
+    fun provideFactory(currentUserId: String = ""): ViewModelProvider.Factory = viewModelFactory {
       initializer {
         val app = checkNotNull(this[APPLICATION_KEY]) {
           "APPLICATION_KEY missing from CreationExtras"
         }
-        val databaseId = app.getString(R.string.firestore_database_id)
-        val db = FirebaseFirestore.getInstance(databaseId)
+        val repo = if (currentUserId.isNotBlank()) {
+          runCatching {
+            val databaseId = app.getString(R.string.firestore_database_id)
+            GarageRepository(FirebaseFirestore.getInstance(databaseId))
+          }.getOrNull()
+        } else {
+          null
+        }
         VoltSpecViewModel(
-          garageRepository = GarageRepository(db),
+          garageRepository = repo,
+          localGarageStore = LocalGarageStore(app),
           aiRepository = FirebaseAiRepository(),
           currentUserId = currentUserId,
         )

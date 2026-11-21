@@ -55,7 +55,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
 import com.example.data.remote.EvPhotoResolver
-import com.example.ui.auth.AuthScreen
 import com.example.ui.components.ComparisonDockBar
 import com.example.ui.components.MetallicRedShadowBackdrop
 import com.example.ui.screens.AiLabScreen
@@ -65,13 +64,6 @@ import com.example.ui.screens.ExploreScreen
 import com.example.ui.screens.GarageScreen
 import com.example.ui.theme.LocalVoltColors
 import com.example.ui.viewmodel.VoltSpecViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 
 object VoltRoutes {
   const val EXPLORE = "explore"
@@ -95,30 +87,15 @@ private val TopTabs = listOf(
   NavTab(VoltRoutes.GARAGE, R.string.nav_garage, Icons.Filled.Garage, "nav_garage"),
 )
 
-private fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
-  val listener = FirebaseAuth.AuthStateListener { auth ->
-    trySend(auth.currentUser)
-  }
-  addAuthStateListener(listener)
-  awaitClose { removeAuthStateListener(listener) }
-}
-
 @Composable
 fun VoltSpecApp() {
-  val currentUser by remember { Firebase.auth.authStateFlow() }
-    .collectAsStateWithLifecycle(initialValue = Firebase.auth.currentUser)
-
-  val activeUser = currentUser
-  if (activeUser == null) {
-    AuthScreen(onAuthSuccess = {})
-  } else {
-    key(activeUser.uid) {
-      val vm: VoltSpecViewModel = viewModel(
-        key = activeUser.uid,
-        factory = VoltSpecViewModel.provideFactory(activeUser.uid),
-      )
-      AuthenticatedVoltSpecShell(viewModel = vm)
-    }
+  // Google Sign-In bypassed for faster local testing; Garage persists on-device via LocalGarageStore
+  key("local_testing_session") {
+    val vm: VoltSpecViewModel = viewModel(
+      key = "local_testing_session",
+      factory = VoltSpecViewModel.provideFactory(currentUserId = ""),
+    )
+    AuthenticatedVoltSpecShell(viewModel = vm)
   }
 }
 
